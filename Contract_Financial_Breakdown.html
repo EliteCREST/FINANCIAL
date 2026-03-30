@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite · Contract Financial Breakdown</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e8e4de;
+  --s: #ffffff;
+  --sa: #f8f7f4;
+  --b: #d5d0c8;
+  --bl: #e8e4de;
+  --t: #1a1a1a;
+  --ts: #55504a;
+  --tm: #8a8279;
+  --tl: #b5ad9f;
+  --nv: #1a3a5c;
+  --nvl: #2a5a8c;
+  --nvb: #e6edf4;
+  --gn: #1a7a48;
+  --gnb: #e2f3ea;
+  --gnt: #116035;
+  --rd: #b32d2b;
+  --rdb: #fbe6e5;
+  --rdt: #8a1e1c;
+  --am: #b5700c;
+  --amb: #fdf2de;
+  --amt: #7a4d00;
+  --pu: #6b4fa0;
+  --pub: #eeebf5;
+  --r: 14px;
+  --rs: 10px;
+  --rx: 6px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:13px}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+input,select,button{font-family:inherit}
+
+/* ─── Topbar ─────────────────────────── */
+.topbar{background:var(--nv);color:#fff;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar h1{font-family:'Instrument Serif',serif;font-size:1.1rem;font-weight:400;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.tba{display:flex;gap:5px}
+.tb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:#fff;padding:5px 10px;border-radius:var(--rx);font-size:.7rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;transition:.15s}
+.tb:hover{background:rgba(255,255,255,.2)}
+.tb svg{width:13px;height:13px}
+
+/* ─── Modal field styles ─────────────── */
+.jf{flex:1;min-width:90px;display:flex;flex-direction:column;gap:1px}
+.jl{font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--tm)}
+.jin{border:1.5px solid var(--b);border-radius:var(--rx);padding:4px 7px;font-size:.78rem;font-weight:500;background:var(--sa);width:100%;color:var(--t)}
+.jin:focus{outline:none;border-color:var(--nv);box-shadow:0 0 0 2px rgba(26,58,92,.06)}
+
+/* ─── Split Layout: drag area + fixed sidebar ── */
+.layout{display:grid;grid-template-columns:1fr 380px;gap:0;height:calc(100vh - 44px);height:calc(100dvh - 44px);overflow:hidden}
+@media(max-width:1000px){.layout{grid-template-columns:1fr 340px}}
+@media(max-width:750px){.layout{grid-template-columns:1fr;height:auto;overflow:visible}}
+
+/* Left: draggable bento — three independent columns */
+.bento{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px 14px 80px;align-items:start;overflow-y:auto}
+@media(max-width:750px){.bento{grid-template-columns:1fr;padding-bottom:16px}}
+
+/* Right: fixed sidebar */
+.sidebar{overflow-y:auto;padding:12px 14px 80px 6px;border-left:1.5px solid var(--b)}
+@media(max-width:750px){.sidebar{border-left:none;border-top:1.5px solid var(--b);padding:12px 14px 80px}}
+
+/* ─── Cards ──────────────────────────── */
+.card{background:var(--s);border-radius:var(--r);border:1.5px solid var(--bl);transition:box-shadow .2s,border-color .2s,transform .15s;position:relative;overflow:visible}
+.card:hover{box-shadow:0 6px 20px rgba(0,0,0,.06);border-color:var(--b)}
+.card.dragging{opacity:.55;transform:scale(.97);z-index:50}
+.card.over{border-color:var(--nv);box-shadow:0 0 0 2px rgba(26,58,92,.15)}
+
+/* RCV light purple inputs */
+.rcv-input{border:1.5px solid #d4cce8;border-radius:var(--rx);padding:4px 7px;font-size:.78rem;font-weight:600;text-align:right;width:100%;background:#f0ecf7;transition:.12s;color:var(--t)}
+.rcv-input:focus{outline:none;border-color:#7c5fbf;box-shadow:0 0 0 2px rgba(107,79,160,.12);background:#f7f4fc}
+
+/* Locked card (won't drag) */
+.card[data-locked="true"] .ch{cursor:default!important}
+.card[data-locked="true"] .grip{display:none}
+
+/* RCV inputs — light purple */
+.rcv-input{border:1.5px solid #d4c8e8;border-radius:var(--rx);padding:4px 7px;font-size:.82rem;font-weight:600;text-align:right;width:100%;background:#f3eefb;transition:.12s;color:var(--t)}
+.rcv-input:focus{outline:none;border-color:#8b6bb5;box-shadow:0 0 0 2px rgba(107,79,160,.12);background:#ede6f7}
+
+.ch{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;cursor:grab;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--bl)}
+.ch:active{cursor:grabbing}
+.ct{display:flex;align-items:center;gap:6px;font-family:'Instrument Serif',serif;font-size:1.15rem;font-weight:400;color:var(--nv)}
+.ct .icon{width:20px;height:20px;flex-shrink:0}
+.badge{font-family:'DM Sans',sans-serif;font-size:.58rem;font-weight:700;padding:3px 8px;border-radius:12px;letter-spacing:.4px;text-transform:uppercase}
+.bn{background:var(--nvb);color:var(--nv)}
+.grip{display:flex;gap:1px;opacity:.3}
+.grip span{width:3px;height:3px;background:var(--tm);border-radius:50%;display:block}
+.grip-col{display:flex;flex-direction:column;gap:1px}
+
+.cb{padding:6px 12px 10px}
+
+/* RCV purple inputs */
+.rcv-input{border:1.5px solid #d4c8e8!important;border-radius:var(--rx);padding:4px 7px;font-size:.78rem;font-weight:600;text-align:right;width:100%;background:#f0ebf7!important;transition:.12s;color:var(--t)}
+.rcv-input:focus{outline:none;border-color:#9b7fc9!important;box-shadow:0 0 0 2px rgba(107,79,160,.1);background:#ebe4f5!important}
+
+/* Depreciation amber inputs */
+.dep-input{border:1.5px solid #d4c8e8!important;border-radius:var(--rx);padding:4px 7px;font-size:.78rem;font-weight:600;text-align:right;width:100%;background:#f0ebf7!important;transition:.12s;color:var(--t)}
+.dep-input:focus{outline:none;border-color:#9b7fc9!important;box-shadow:0 0 0 2px rgba(107,79,160,.1);background:#ebe4f5!important}
+.nrd-input{border:1.5px solid #d4c8e8!important;border-radius:var(--rx);padding:4px 7px;font-size:.78rem;font-weight:600;text-align:right;width:100%;background:#f0ebf7!important;transition:.12s;color:var(--t)}
+.nrd-input:focus{outline:none;border-color:#9b7fc9!important;box-shadow:0 0 0 2px rgba(107,79,160,.1);background:#ebe4f5!important}
+
+/* ─── Data Rows ──────────────────────── */
+.dr{display:flex;align-items:center;padding:4px 0;border-bottom:1px solid #f0ece6;gap:5px;min-height:28px}
+.dr:last-child{border-bottom:none}
+.dr.tot{border-top:2px solid var(--nv);border-bottom:none;padding-top:6px;margin-top:3px}
+.dr.sub{border-top:1.5px dashed var(--b);border-bottom:none;padding-top:6px;margin-top:2px}
+.dl{flex:1;font-size:.76rem;font-weight:500;display:flex;align-items:center;gap:4px}
+.dl.in{padding-left:6px;color:var(--ts);font-weight:400;font-size:.74rem}
+.dl.b{font-weight:700}
+.dl.bg{font-size:.82rem;font-weight:700}
+.dv{width:110px;flex-shrink:0}
+.dv input{border:1.5px solid #d4c8e8;border-radius:var(--rx);padding:4px 7px;font-size:.78rem;font-weight:600;text-align:right;width:100%;background:#f0ebf7;transition:.12s;color:var(--t)}
+.dv input:focus{outline:none;border-color:#9b7fc9;box-shadow:0 0 0 2px rgba(107,79,160,.1);background:#ebe4f5}
+.cv{font-size:.76rem;font-weight:700;padding:4px 8px;border-radius:var(--rx);text-align:right;display:inline-block;min-width:90px;border:1.5px solid var(--b)}
+.cv.nv{color:#3a3a3a;background:#f2f0ed;border-color:#b5b0a8}
+.cv.gn{color:var(--gnt);background:var(--gnb);border-color:var(--gn)}
+.cv.sb{color:#3a3a3a;background:#f2f0ed;border-color:#b5b0a8}
+.cv.big{font-size:.82rem;padding:5px 10px}
+
+/* ─── Info ⓘ Circles ────────────────── */
+.inf{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--nvb);cursor:pointer;flex-shrink:0;transition:.12s}
+.inf svg{width:12px;height:12px;color:var(--nv);pointer-events:none}
+.inf:hover,.inf.open{background:var(--nv)}
+.inf:hover svg,.inf.open svg{color:#fff}
+/* Popup is positioned via JS as a fixed overlay */
+.inf-pop{display:none;position:fixed;background:#2a2520;color:#fff;font-size:.74rem;font-weight:400;padding:10px 14px;border-radius:var(--rs);line-height:1.55;z-index:9999;width:270px;white-space:normal;box-shadow:0 8px 30px rgba(0,0,0,.25);pointer-events:auto}
+
+/* ─── Blaze box ──────────────────────── */
+.blaze{background:linear-gradient(135deg,#25164a,#422a78);color:#fff;border-radius:var(--rs);padding:8px 12px;margin:6px 0 2px;display:flex;align-items:center;justify-content:space-between}
+.blaze .lb{font-size:.68rem;font-weight:600;opacity:.85}
+.blaze .lb span{display:block;font-size:.55rem;opacity:.6;margin-top:1px}
+.blaze .vl{font-family:'Instrument Serif',serif;font-size:1rem;font-weight:400}
+
+/* ─── WNP table ──────────────────────── */
+.wt{width:100%;border-collapse:collapse;font-size:.72rem}
+.wt th{font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tm);padding:4px 3px;text-align:left;border-bottom:1.5px solid var(--b)}
+.wt th.r{text-align:right}
+.wt td{padding:2px 2px;border-bottom:1px solid #f0ece6;vertical-align:middle}
+.wt .wi{border:1.5px solid #d4c8e8;border-radius:var(--rx);padding:3px 5px;font-size:.72rem;width:100%;background:#f0ebf7}
+.wt .wi:focus{outline:none;border-color:#9b7fc9;box-shadow:0 0 0 2px rgba(107,79,160,.1);background:#ebe4f5}
+.wt .wi:focus{outline:none;border-color:var(--nv)}
+.wt .wi.m{text-align:right;font-weight:600}
+.wt .tf td{border-top:2px solid var(--nv);border-bottom:none;padding-top:5px;font-weight:700}
+.abtn{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;margin-top:4px;font-size:.66rem;font-weight:600;color:var(--pu);background:var(--pub);border:1.5px dashed rgba(107,79,160,.3);border-radius:var(--rx);cursor:pointer}
+.abtn:hover{background:#e2d9f0}
+.rm{width:16px;height:16px;border:none;background:var(--rdb);color:var(--rd);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;line-height:1}
+.rm:hover{background:var(--rd);color:#fff}
+
+/* ─── Bottom bar ─────────────────────── */
+.bb{background:var(--nv);color:#fff;padding:7px 16px;display:flex;justify-content:space-around;align-items:center;position:sticky;bottom:0;z-index:100}
+.bbi{text-align:center}
+.bbl{font-size:.5rem;font-weight:600;opacity:.6;text-transform:uppercase;letter-spacing:.5px}
+.bbv{font-family:'Instrument Serif',serif;font-size:.95rem;font-weight:400;margin-top:0}
+
+/* ─── Supplement Calculator ───────────── */
+.scalc-trigger{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--pub);color:var(--pu);cursor:pointer;transition:.15s;margin-left:4px;vertical-align:middle}
+.scalc-trigger:hover{background:var(--pu);color:#fff}
+.scalc-trigger svg{pointer-events:none}
+.scalc-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:400;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.scalc-overlay.show{display:flex}
+.scalc-popup{background:var(--s);border-radius:var(--r);width:320px;box-shadow:0 16px 50px rgba(0,0,0,.18);overflow:visible;border:2px solid var(--pu);position:relative;z-index:401}
+.scalc-popup input{position:relative;z-index:402;pointer-events:auto}
+.scalc-header{padding:12px 16px;background:var(--pu);color:#fff;display:flex;align-items:center;justify-content:space-between;font-family:'Instrument Serif',serif;font-size:.95rem}
+.scalc-close{background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:.15s}
+.scalc-close:hover{background:rgba(255,255,255,.2)}
+.scalc-body{padding:16px}
+.scalc-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bl);gap:8px}
+.scalc-label{font-size:.82rem;font-weight:500;flex:1}
+.scalc-input{border:1.5px solid #d4c8e8;border-radius:var(--rx);padding:6px 10px;font-size:.85rem;font-weight:600;text-align:right;width:130px;background:#f0ebf7;font-family:inherit;transition:.15s}
+.scalc-input:focus{outline:none;border-color:#9b7fc9;box-shadow:0 0 0 2px rgba(107,79,160,.1);background:#ebe4f5}
+.scalc-result{display:flex;align-items:center;justify-content:space-between;padding:12px 0 4px;margin-top:4px;border-top:2px solid var(--pu)}
+.scalc-amt{font-family:'Instrument Serif',serif;font-size:1.15rem;font-weight:400;color:var(--pu);background:var(--pub);padding:6px 14px;border-radius:var(--rx)}
+.scalc-footer{padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--bl)}
+
+.btn{padding:5px 14px;border-radius:var(--rx);font-size:.74rem;font-weight:600;cursor:pointer;border:1.5px solid var(--b);background:#fff;font-family:inherit;transition:.12s}
+.btn:hover{background:var(--sa)}
+.toast{position:fixed;top:48px;left:50%;transform:translateX(-50%) translateY(-14px);padding:7px 18px;border-radius:var(--rs);font-size:.76rem;font-weight:600;z-index:200;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--gn);color:#fff}
+.toast.err{background:var(--rd);color:#fff}
+.toast.info{background:var(--nv);color:#fff}
+
+/* ─── Print Styles ───────────────────── */
+@media print {
+  @page{size:letter;margin:0.4in 0.5in}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{overflow:visible!important;height:auto!important;background:#fff!important;font-size:8pt!important}
+  .topbar,.bb,.bento,.mo,.scalc-overlay,.toast,.lock-wrap,.grip,.tba{display:none!important}
+  .layout{display:block!important;height:auto!important;overflow:visible!important}
+  .sidebar{border-left:none!important;padding:0!important;overflow:visible!important;width:100%!important;max-width:560px!important;margin:0 auto!important}
+  .sidebar .card{border:none!important;box-shadow:none!important}
+  .sidebar .cb{padding:0 6px 6px!important}
+  .sidebar .dr{padding:3px 0!important;min-height:22px!important;border-bottom-color:#ddd!important}
+  .sidebar .dl{font-size:8pt!important}
+  .sidebar .dl strong{font-size:8pt!important}
+  .sidebar .cv,.sidebar .cv.sb,.sidebar .cv.gn{font-size:8pt!important;padding:2px 8px!important;min-width:70px!important}
+  .sidebar .cv.big{font-size:9pt!important;padding:3px 10px!important}
+  .sidebar .wt{font-size:7pt!important}
+  .sidebar .wt th{font-size:6.5pt!important;padding:2px!important}
+  .sidebar .wt td{padding:2px!important;font-size:7pt!important}
+  .sidebar .wt .tf td{padding-top:3px!important}
+  .sidebar .inf{display:none!important}
+  .sidebar .dr.tot{padding-top:4px!important;margin-top:2px!important;border-top-width:1.5px!important}
+  .sidebar .dr.sub{padding-top:3px!important}
+  .sidebar div[style*="margin-top:12px"]{margin-top:6px!important;padding-top:4px!important}
+  .sidebar div[style*="margin-top:8px"]{margin-top:4px!important;padding-top:3px!important}
+  .sidebar div[style*="font-family:'Instrument Serif'"]{font-size:10pt!important;padding-bottom:3px!important}
+  .sidebar div[style*="text-align:center;font-family"]{font-size:10pt!important;padding-bottom:3px!important}
+  .print-header{display:block!important;text-align:center;padding:10px 0 6px;border-bottom:1.5px solid #333;margin-bottom:8px}
+  .print-header h2{font-family:'Instrument Serif',serif;font-size:14pt;color:#1a3a5c;margin:0}
+  .print-header p{font-size:7.5pt;color:#666;margin-top:2px}
+}
+.print-header{display:none}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<div class="topbar">
+  <h1>📋 Contract Financial Breakdown</h1>
+  <div style="display:flex;align-items:center;gap:18px;font-size:.85rem;color:rgba(255,255,255,.65)">
+    <span><strong style="color:rgba(255,255,255,.95)">Tab</strong> = Next Field</span>
+    <span><strong style="color:rgba(255,255,255,.95)">Enter</strong> = Next Step</span>
+    <span><strong style="color:rgba(255,255,255,.95)">Shift+Tab</strong> = Previous</span>
+  </div>
+  <div class="tba">
+    <button class="tb" data-oc="resetAll" title="Reset All"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 105.64-11.36L1 10"/></svg>Reset</button>
+    <button class="tb" data-oc="downloadPdf" title="Download PDF" style="background:rgba(107,79,160,.6);border-color:rgba(107,79,160,.7)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>PDF</button>
+  </div>
+</div>
+
+<!-- ═══ LAYOUT: Left (draggable) + Right (fixed sidebar) ═══ -->
+<div class="layout">
+<div class="bento" id="bento" style="grid-template-rows:auto auto auto;align-content:start">
+
+<div style="grid-column:1;grid-row:1">
+<!-- ─── 1. RCV (locked top-left) ────────── -->
+<div class="card" data-card="rcv" data-locked="true" style="border-color:var(--nv);border-width:2px">
+  <div class="ch" style="border-bottom-color:var(--nvb)">
+    <div class="ct"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>RCV Summaries <span class="badge bn">STEP 1</span>
+    <span class="inf" data-info style="margin-left:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">RCV = Replacement Cost Value for all summary pages — the cost to replace damaged property with new property of the same kind and quality.</div></span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:6px">
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:.68rem;font-weight:700;color:var(--ts);user-select:none">
+        <input type="radio" name="rcvTaxMode" id="rcvPostTax" value="post" checked style="accent-color:var(--nv);cursor:pointer">Post-Tax
+      </label>
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:.68rem;font-weight:700;color:var(--am);user-select:none">
+        <input type="radio" name="rcvTaxMode" id="rcvPreTax" value="pre" style="accent-color:var(--am);cursor:pointer">Pre-Tax
+      </label>
+    </div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <div id="rcvRows"></div>
+    <div class="dr sub" id="rcvTotalRow"><div class="dl b">RCV Total</div><div class="dv"><span class="cv nv" id="c_rcv">$0.00</span></div></div>
+    <button class="abtn" data-oc="addRcv" style="width:100%;justify-content:center;margin-top:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Summary</button>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:2;grid-row:1">
+<!-- ─── 2. Depreciation ────────────────── -->
+<div class="card" data-card="dep" data-locked="true" style="border-color:var(--nv);border-width:2px">
+  <div class="ch" style="border-bottom-color:var(--nvb)">
+    <div class="ct"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Depreciation <span class="badge bn">STEP 2</span>
+    <span class="inf" data-info style="margin-left:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Total Depreciation = The portion of depreciation that can be recovered by the policyholder after repairs or replacements are completed. Include all summary pages.</div></span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <div id="depRows"></div>
+    <div class="dr sub"><div class="dl b">Depreciation Total</div><div class="dv"><span class="cv nv" id="c_dep">$0.00</span></div></div>
+    <button class="abtn" data-oc="addDep" style="width:100%;justify-content:center;margin-top:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Depreciation</button>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:3;grid-row:1">
+<!-- ─── 3. NRD ─────────────────────────── -->
+<div class="card" data-card="nrd" data-locked="true" style="border-color:var(--nv);border-width:2px">
+  <div class="ch" style="border-bottom-color:var(--nvb)">
+    <div class="ct"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Non-Recoverable Dep. <span class="badge bn">STEP 3</span>
+    <span class="inf" data-info style="margin-left:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Non Recoverable Depreciation = The portion of depreciation that cannot be recovered by the policyholder, even after repairs or replacements are completed.</div></span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <div id="nrdRows"></div>
+    <div class="dr sub"><div class="dl b">NRD Subtotal</div><div class="dv"><span class="cv nv" id="c_nrdSub">$0.00</span></div></div>
+    <button class="abtn" data-oc="addNrd" style="width:100%;justify-content:center;margin-top:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add NRD Line</button>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:1;grid-row:2">
+<!-- ─── 4. Additional Fields ─────────── -->
+<div class="card" data-card="step4" data-locked="true" style="border-color:var(--nv);border-width:2px">
+  <div class="ch" style="border-bottom-color:var(--nvb)">
+    <div class="ct"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Additional Fields <span class="badge bn">STEP 4</span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <div class="dr"><div class="dl"><span class="inf" data-info style="margin-right:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Deductible = Homeowner's deductible.</div></span>Deductible</div><div class="dv"><input data-f="deductible" placeholder="$0.00" style="background:#f0ebf7;border-color:#d4c8e8"></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info style="margin-right:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Upgrades = Any upgraded materials and/or labor that the insurance scope does not cover.</div></span>Upgrades</div><div class="dv"><input data-f="up1" placeholder="$0.00" style="background:#f0ebf7;border-color:#d4c8e8"></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info style="margin-right:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Roof Payment Schedule = An endorsement that adjusts the amount an insurance company will pay for roof damage based on factors such as the age of the roof and the roofing material.</div></span>Roof Payment Schedule</div><div class="dv"><input data-f="rps" placeholder="$0.00" style="background:#f0ebf7;border-color:#d4c8e8"></div></div>
+    <div class="dr"><div class="dl">Adjustments</div><div class="dv"><input data-f="adjustments" placeholder="$0.00" style="background:#f0ebf7;border-color:#d4c8e8"></div></div>
+    <div class="dr"><div class="dl">Supplements <span style="font-size:.65rem;color:var(--tm);font-style:italic;font-weight:400">Supplement Calculator →</span> <span class="scalc-trigger" data-oc="openSuppCalc" title="Supplement Calculator"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg></span></div><div class="dv"><input data-f="supplements" id="suppInput" placeholder="$0.00" style="background:#f0ebf7;border-color:#d4c8e8"></div></div>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:2/4;grid-row:2">
+<!-- ─── 5. WNP (spans col 2-3) ─────────── -->
+<div class="card" data-card="wnp" data-locked="true" style="border-color:var(--nv);border-width:2px">
+  <div class="ch" style="border-bottom-color:var(--nvb)">
+    <div class="ct"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M15 9l-6 6M9 9l6 6"/></svg>Work Not Performed <span class="badge bn">STEP 5</span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <table class="wt"><thead><tr><th style="width:50px">Line</th><th>Description</th><th class="r" style="width:100px">ACV</th><th class="r" style="width:100px">RCV</th><th class="r" style="width:100px">NRD</th><th style="width:24px"></th></tr></thead><tbody id="wnpBody"></tbody>
+    <tfoot><tr class="tf"><td colspan="2" style="color:var(--nv)">WNP TOTAL</td><td style="text-align:right"><span class="cv nv" style="font-size:.72rem" id="c_wAcv">$0.00</span></td><td style="text-align:right"><span class="cv nv" style="font-size:.72rem" id="c_wRcv">$0.00</span></td><td style="text-align:right"><span class="cv nv" style="font-size:.72rem" id="c_wNrd">$0.00</span></td><td></td></tr></tfoot></table>
+    <button class="abtn" data-oc="addWnp"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add WNP</button>
+    <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:8px;gap:8px">
+      <span style="font-size:.65rem;color:var(--tm);font-style:italic">Tax & O&P Credit Calculator →</span>
+      <span style="font-size:.7rem;font-weight:600;color:#555" id="taxCreditDisplay"></span>
+      <span class="scalc-trigger" data-oc="openTaxCalc" title="Tax & O&P Calculator" style="background:#e8e8e8;color:#555"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:1;grid-row:3">
+<!-- ─── Roofing Trade ─── -->
+<div class="card" data-card="trRoof" data-locked="true">
+  <div class="ch">
+    <div class="ct" style="font-size:.82rem"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Roofing Trade <span class="badge bn">TRADE</span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <table class="wt">
+      <thead><tr><th style="width:45px">Line#</th><th class="r">Total</th><th style="width:20px"></th></tr></thead>
+      <tbody id="trRoofBody"></tbody>
+      <tfoot><tr class="tf"><td><strong>TOTAL</strong></td><td style="text-align:right" id="tr_roofTotal">$0.00</td><td></td></tr></tfoot>
+    </table>
+    <button class="abtn" data-oc="addTrade" data-tr="roof" style="width:100%;justify-content:center;margin-top:4px">+ Add Row</button>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:2;grid-row:3">
+<!-- ─── Siding Trade ─── -->
+<div class="card" data-card="trSide" data-locked="true">
+  <div class="ch">
+    <div class="ct" style="font-size:.82rem"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>Siding Trade <span class="badge bn">TRADE</span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <table class="wt">
+      <thead><tr><th style="width:45px">Line#</th><th class="r">Total</th><th style="width:20px"></th></tr></thead>
+      <tbody id="trSideBody"></tbody>
+      <tfoot><tr class="tf"><td><strong>TOTAL</strong></td><td style="text-align:right" id="tr_sideTotal">$0.00</td><td></td></tr></tfoot>
+    </table>
+    <button class="abtn" data-oc="addTrade" data-tr="side" style="width:100%;justify-content:center;margin-top:4px">+ Add Row</button>
+  </div>
+</div>
+</div>
+
+<div style="grid-column:3;grid-row:3">
+<!-- ─── Gutter Trade ─── -->
+<div class="card" data-card="trGut" data-locked="true">
+  <div class="ch">
+    <div class="ct" style="font-size:.82rem"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Gutter Trade <span class="badge bn">TRADE</span></div>
+    <div class="grip"><div class="grip-col"><span></span><span></span><span></span></div><div class="grip-col"><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="cb">
+    <table class="wt">
+      <thead><tr><th style="width:45px">Line#</th><th class="r">Total</th><th style="width:20px"></th></tr></thead>
+      <tbody id="trGutBody"></tbody>
+      <tfoot><tr class="tf"><td><strong>TOTAL</strong></td><td style="text-align:right" id="tr_gutTotal">$0.00</td><td></td></tr></tfoot>
+    </table>
+    <button class="abtn" data-oc="addTrade" data-tr="gut" style="width:100%;justify-content:center;margin-top:4px">+ Add Row</button>
+  </div>
+</div>
+</div>
+
+</div>
+
+<!-- ═══ RIGHT SIDEBAR: Contract Overview (fixed) ═══ -->
+<div class="sidebar">
+<div class="print-header">
+  <h2>Contract Financial Breakdown</h2>
+  <p id="printJobDisplay" style="font-size:9pt;font-weight:700;color:#1a3a5c;margin-top:3px"></p>
+  <p id="printDate"></p>
+</div>
+<div class="card" data-card="overview" style="border:none;box-shadow:none;background:transparent">
+  <div style="text-align:center;font-family:'Instrument Serif',serif;font-size:1.05rem;color:var(--nv);padding:6px 0 8px;display:flex;align-items:center;justify-content:center;gap:6px">Contract <svg style="width:18px;height:18px;color:var(--am)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 01-1 1h-6a1 1 0 01-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/></svg></div>
+  <div class="cb" style="padding:0 4px 10px">
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">RCV = Replacement Cost Value for all summary pages — the cost to replace damaged property with new property of the same kind and quality.</div></span><strong>RCV</strong></div><div class="dv"><span class="cv sb" id="co_rcv">$0.00</span></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Total Depreciation = The portion of depreciation that can be recovered by the policyholder after repairs or replacements are completed. Include all summary pages.</div></span><strong>Total Depreciation/PWI/PWARR</strong></div><div class="dv"><span class="cv sb" id="co_dep">$0.00</span></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Non Recoverable Depreciation = The portion of depreciation that cannot be recovered by the policyholder, even after repairs or replacements are completed.</div></span><strong>Non Recoverable Depreciation</strong></div><div class="dv"><span class="cv sb" id="co_nrd">$0.00</span></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Deductible = Homeowner's deductible.</div></span><strong>Deductible</strong></div><div class="dv"><span class="cv sb" id="co_ded">$0.00</span></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Net ACV = Net Claim. RCV minus Total Depreciation minus Non Recoverable Depreciation.</div></span><strong>Net ACV</strong></div><div class="dv"><span class="cv sb" id="co_acv">$0.00</span></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Upgrades = Any upgraded materials and/or labor that the insurance scope does not cover.</div></span><strong>Upgrades</strong></div><div class="dv"><span class="cv sb" id="co_ups">$0.00</span></div></div>
+    <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Roof Payment Schedule = An endorsement that adjusts the amount an insurance company will pay for roof damage based on factors such as the age of the roof and the roofing material.</div></span><strong>Roof Payment Schedule</strong></div><div class="dv"><span class="cv sb" id="co_rps">$0.00</span></div></div>
+
+    <div style="margin-top:8px;padding-top:6px;border-top:1.5px solid var(--b)">
+      <div style="font-size:.7rem;font-weight:700;color:var(--ts);margin-bottom:4px">Work Not Performed Items</div>
+      <table class="wt" style="margin-bottom:0">
+        <thead><tr><th style="width:38px">Line #</th><th>Description</th><th class="r" style="width:72px">ACV Amt</th><th class="r" style="width:72px">RCV Amt</th></tr></thead>
+        <tbody id="coWnpBody"><tr><td colspan="4" style="text-align:center;padding:6px;color:var(--tm);font-size:.65rem">No WNP items</td></tr></tbody>
+        <tfoot><tr class="tf"><td colspan="2" style="color:var(--nv)">WNP Total</td><td style="text-align:right;font-size:.72rem" id="co_wAcv">$0.00</td><td style="text-align:right;font-size:.72rem" id="co_wRcv">$0.00</td></tr></tfoot>
+      </table>
+      <div id="coScopeTaxRow" style="display:none;margin-top:4px;padding-top:4px;border-top:1px dashed var(--am)">
+        <div class="dr" style="border-bottom:1px solid #f0ece6"><div class="dl" style="color:var(--amt);font-weight:600;font-size:.74rem">Tax on WNP Only</div><div class="dv"><span class="cv" style="color:var(--amt);background:var(--amb);border-color:var(--am);font-size:.72rem" id="co_scopeTax">$0.00</span></div></div>
+        <div class="dr" style="border-bottom:none"><div class="dl" style="color:var(--amt);font-weight:600;font-size:.74rem">O&amp;P on WNP Only</div><div class="dv"><span class="cv" style="color:var(--amt);background:var(--amb);border-color:var(--am);font-size:.72rem" id="co_opOnWnp">$0.00</span></div></div>
+      </div>
+    </div>
+
+    <div class="dr tot"><div class="dl bg"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Contract Total = RCV + Upgrades − WNP.</div></span>Contract Total</div><div class="dv"><span class="cv gn big" id="co_ct">$0.00</span></div></div>
+
+    <div style="margin-top:12px;padding-top:8px;border-top:2px solid var(--bl)">
+      <div style="text-align:center;font-family:'Instrument Serif',serif;font-size:.88rem;color:var(--nv);padding-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px">Interim Invoice Total <svg style="width:16px;height:16px;color:var(--am)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 01-1 1h-6a1 1 0 01-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/></svg></div>
+      <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Net ACV minus WNP.</div></span><strong>Net ACV − WNP</strong></div><div class="dv"><span class="cv sb" id="co_nacv">$0.00</span></div></div>
+      <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Deductible = Homeowner's deductible.</div></span><strong>Deductible</strong></div><div class="dv"><span class="cv sb" id="co_ided">$0.00</span></div></div>
+      <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Upgrades = Any upgraded materials and/or labor that the insurance scope does not cover.</div></span><strong>Upgrades</strong></div><div class="dv"><span class="cv sb" id="co_iups">$0.00</span></div></div>
+      <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Non Recoverable Depreciation = The portion of depreciation that cannot be recovered by the policyholder, even after repairs or replacements are completed.</div></span><strong>Non Recoverable Depreciation</strong></div><div class="dv"><span class="cv sb" id="co_inrd">$0.00</span></div></div>
+      <div class="dr"><div class="dl"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Roof Payment Schedule = An endorsement that adjusts the amount an insurance company will pay for roof damage based on factors such as the age of the roof and the roofing material.</div></span><strong>Roof Payment Schedule</strong></div><div class="dv"><span class="cv sb" id="co_irps">$0.00</span></div></div>
+      <div class="dr tot"><div class="dl bg"><span class="inf" data-info><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div class="inf-pop">Interim Total = (ACV − WNP) + Deductible + Upgrades + Non Recoverable Depreciation + Roof Payment Schedule.</div></span>Interim Total</div><div class="dv"><span class="cv gn big" id="co_int">$0.00</span></div></div>
+    </div>
+
+    <div style="margin-top:12px;padding-top:8px;border-top:2px solid var(--bl)">
+      <div style="text-align:center;font-family:'Instrument Serif',serif;font-size:.88rem;color:var(--nv);padding-bottom:6px">SALE</div>
+      <div class="dr"><div class="dl"><strong>Total Sale</strong></div><div class="dv"><span class="cv sb" id="co_sale">$0.00</span></div></div>
+      <div class="dr"><div class="dl"><strong>Adjustments</strong></div><div class="dv"><span class="cv sb" id="co_adj">$0.00</span></div></div>
+      <div class="dr"><div class="dl"><strong>Supplements</strong></div><div class="dv"><span class="cv sb" id="co_supp">$0.00</span></div></div>
+      <div class="dr tot"><div class="dl bg">Total Revenue</div><div class="dv"><span class="cv gn big" id="co_rev">$0.00</span></div></div>
+    </div>
+  </div>
+</div>
+</div><!-- /sidebar -->
+
+</div><!-- /layout -->
+
+<!-- Supplement Calculator Popup -->
+<div class="scalc-overlay" id="suppCalcOverlay">
+  <div class="scalc-popup">
+    <div class="scalc-header">
+      <div style="display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg>Supplement Calculator</div>
+      <button class="scalc-close" data-oc="closeSuppCalc">×</button>
+    </div>
+    <div class="scalc-body">
+      <div class="scalc-row"><div class="scalc-label">Original RCV</div><input class="scalc-input" id="scOrigRcv" placeholder="$0.00"></div>
+      <div class="scalc-row"><div class="scalc-label">New / Updated RCV</div><input class="scalc-input" id="scNewRcv" placeholder="$0.00"></div>
+      <div class="scalc-result">
+        <div class="scalc-label" style="font-weight:700">Supplement Amount</div>
+        <div class="scalc-amt" id="scResult">$0.00</div>
+      </div>
+    </div>
+    <div class="scalc-footer">
+      <button class="btn" data-oc="closeSuppCalc">Close</button>
+      <button class="btn pr" data-oc="acceptSupp">Accept & Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tax & O&P Calculator Popup -->
+<div class="scalc-overlay" id="taxCalcOverlay">
+  <div class="scalc-popup" style="border-color:#999;width:380px">
+    <div class="scalc-header" style="background:#3a3a3a">
+      <div style="display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3l-4 4-4-4"/></svg>Tax & O&P on WNP Calculator</div>
+      <button class="scalc-close" data-oc="closeTaxCalc">×</button>
+    </div>
+    <div class="scalc-body" style="padding:14px 20px">
+
+      <!-- ── TAX SECTION ── -->
+      <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;margin-bottom:6px">Tax on WNP</div>
+      <div style="display:grid;grid-template-columns:1fr 130px;gap:0;align-items:center">
+        <div style="font-size:.78rem;font-weight:500;color:#555;padding:8px 0;border-bottom:1px solid #e5e5e5">Total WNP RCV</div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><span id="tcWnpRcv" style="font-size:.82rem;font-weight:700;color:#3a3a3a;background:#f0f0f0;padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">$0.00</span></div>
+
+        <div style="font-size:.78rem;font-weight:500;color:#555;padding:8px 0;border-bottom:1px solid #e5e5e5">Total Pre-Tax RCV</div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><span id="tcPreTaxRcv" style="font-size:.82rem;font-weight:700;color:#3a3a3a;background:#f0f0f0;padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">$0.00</span></div>
+
+        <div style="font-size:.78rem;font-weight:500;color:#555;padding:8px 0;border-bottom:1px solid #e5e5e5">WNP % of Scope</div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><span id="tcWnpPct" style="font-size:.82rem;font-weight:700;color:var(--nv);background:var(--nvb);padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">0.00%</span></div>
+
+        <div style="font-size:.78rem;font-weight:600;color:#444;padding:8px 0;border-bottom:1px solid #e5e5e5">Total Taxes on Scope <span style="font-size:.65rem;font-weight:400;color:#888">(enter)</span></div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><input class="scalc-input" id="tcScopeTax" placeholder="$0.00" style="width:120px;text-align:right;background:#f0ebf7;border-color:#d4c8e8;font-weight:700"></div>
+
+        <div style="font-size:.78rem;font-weight:600;color:#2a6e3f;padding:8px 0;border-bottom:1px solid #e5e5e5">Tax on WNP Only</div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><span id="tcTax" style="font-size:.85rem;font-weight:700;color:var(--gnt);background:var(--gnb);padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">$0.00</span></div>
+      </div>
+
+      <!-- ── O&P SECTION ── -->
+      <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;margin-top:14px;margin-bottom:6px">O&amp;P on WNP</div>
+      <div style="display:grid;grid-template-columns:1fr 130px;gap:0;align-items:center">
+        <div style="font-size:.78rem;font-weight:500;color:#555;padding:8px 0;border-bottom:1px solid #e5e5e5">Total WNP RCV</div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><span id="tcWnpRcv2" style="font-size:.82rem;font-weight:700;color:#3a3a3a;background:#f0f0f0;padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">$0.00</span></div>
+
+        <div style="font-size:.78rem;font-weight:500;color:#555;padding:8px 0;border-bottom:1px solid #e5e5e5">O&amp;P Rate</div>
+        <div style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right"><span style="font-size:.82rem;font-weight:700;color:var(--nv);background:var(--nvb);padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">20%</span></div>
+
+        <div style="font-size:.78rem;font-weight:600;color:#2a6e3f;padding:8px 0">O&amp;P on WNP Only</div>
+        <div style="padding:8px 0;text-align:right"><span id="tcOp" style="font-size:.85rem;font-weight:700;color:var(--gnt);background:var(--gnb);padding:4px 10px;border-radius:5px;display:inline-block;min-width:110px;text-align:right">$0.00</span></div>
+      </div>
+
+      <!-- ── TOTAL ── -->
+      <div style="margin-top:12px;padding-top:10px;border-top:2px solid #3a3a3a;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:.88rem;font-weight:700;color:#222">Total Credit (Tax + O&amp;P)</div>
+        <span id="tcTotal" style="font-family:'Instrument Serif',serif;font-size:1.05rem;font-weight:400;color:#222;background:#e8e8e8;padding:6px 14px;border-radius:6px;display:inline-block;min-width:110px;text-align:right">$0.00</span>
+      </div>
+    </div>
+    <div class="scalc-footer" style="border-top:1px solid #e0e0e0">
+      <button class="btn" data-oc="closeTaxCalc" style="background:#3a3a3a;color:#fff;border-color:#3a3a3a">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Job Number Popup (before PDF download) -->
+<div class="scalc-overlay" id="jobNumOverlay">
+  <div class="scalc-popup" style="border-color:var(--nv);width:360px">
+    <div class="scalc-header" style="background:var(--nv)">
+      <div style="display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Download PDF</div>
+      <button class="scalc-close" data-oc="closeJobNum">×</button>
+    </div>
+    <div class="scalc-body" style="padding:20px">
+      <div style="font-size:.78rem;color:var(--ts);margin-bottom:10px">Enter a job number to include on the PDF, then click Download.</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <label style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--tm)">Job Number</label>
+        <input class="scalc-input" id="pdfJobNum" placeholder="e.g. JOB-2026-001" style="width:100%;text-align:left;font-size:.9rem;padding:8px 12px;background:#f0ebf7;border-color:#d4c8e8">
+      </div>
+    </div>
+    <div class="scalc-footer">
+      <button class="btn" data-oc="closeJobNum">Cancel</button>
+      <button class="btn pr" data-oc="confirmDownload">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOTTOM BAR ═══ -->
+<div class="bb">
+  <div class="bbi"><div class="bbl">Contract</div><div class="bbv" id="bb_ct">$0.00</div></div>
+  <div class="bbi"><div class="bbl">Interim</div><div class="bbv" id="bb_int">$0.00</div></div>
+  <div class="bbi"><div class="bbl">Revenue</div><div class="bbv" id="bb_rev">$0.00</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ═══ DATA MODEL ═══ */
+const FIELDS='deductible,up1,up2,up3,rps,totalSale,adjustments,supplements,taxRate,opRate,origRcv,newRcv,scopeTax'.split(',');
+let D = blank();
+let wnp=[],wnpId=0,curId=null;
+let rcvRows=[],rcvId=0;
+let depRows=[],depId=0;
+let nrdRows=[],nrdId=0;
+let trades={roof:[],side:[],gut:[]};
+let tradeIds={roof:0,side:0,gut:0};
+
+function blank(){ const o={}; FIELDS.forEach(f=>o[f]=0); return o; }
+const fmt=v=>{const n=+v||0;const s='$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return n<0?'−'+s:s;};
+const prs=s=>typeof s==='number'?s:parseFloat(String(s).replace(/[^0-9.\-]/g,''))||0;
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const txt=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+
+/* ═══ CALCULATION ENGINE ═══ */
+function calc(){
+  const d=D;
+  const rcv=rcvRows.reduce((s,r)=>s+r.val,0);
+  const dep=depRows.reduce((s,r)=>s+r.val,0);
+  const nrdSub=nrdRows.reduce((s,r)=>s+r.val,0);
+  let wAcv=0,wRcv=0,wNrd=0;
+  wnp.forEach(r=>{wAcv+=r.acv;wRcv+=r.rcv;wNrd+=r.nrd;});
+  const netNrd=nrdSub-wNrd;
+  const netAcv=rcv-dep-Math.max(netNrd,0)-d.deductible;
+  const ins=rcv-wRcv;
+  const ups=d.up1+d.up2+d.up3;
+
+  // Taxes on scope (pre-tax mode only) — computed here so ct can use them
+  const scopeTax=rcvRows.reduce((s,r)=>s+(r.tax||0),0);
+  D.scopeTax=scopeTax;
+  const wnpPct=(rcv>0)?(wRcv/rcv):0;
+  const taxOnWnp=wnpPct*scopeTax;
+  const opOnWnp=wRcv*0.20;
+  const preTaxMode=getRcvMode()==='pre';
+
+  const ct=ins+ups-(preTaxMode?(taxOnWnp+opOnWnp):0);
+  D.totalSale=ct;
+  const nacvWnp=netAcv-wAcv;
+  const interim=nacvWnp+d.deductible+ups+Math.max(netNrd,0)+d.rps;
+  const rev=ct+d.adjustments+d.supplements;
+  const taxCr=wRcv*(d.taxRate/100);
+  const opCr=wRcv*(d.opRate/100);
+  const supp=d.newRcv-d.origRcv;
+
+  txt('c_rcv',fmt(rcv));txt('c_dep',fmt(dep));
+  txt('c_nrdSub',fmt(nrdSub));
+  txt('c_wAcv',fmt(-wAcv));txt('c_wRcv',fmt(-wRcv));txt('c_wNrd',fmt(wNrd));
+
+  // Taxes on scope sidebar display
+  const scopeTaxRow=$('coScopeTaxRow');
+  if(scopeTaxRow) scopeTaxRow.style.display=preTaxMode?'':'none';
+  txt('co_scopeTax',fmt(taxOnWnp));
+  txt('co_opOnWnp',fmt(opOnWnp));
+  // Hide the redundant RCV Total sub-row in pre-tax mode (totals footer handles it)
+  const rcvTotalRow=$('rcvTotalRow');
+  if(rcvTotalRow) rcvTotalRow.style.display=preTaxMode?'none':'';
+  // Auto-populate tcScopeTax input if open
+  const tcInp=$('tcScopeTax');
+  if(tcInp && preTaxMode) tcInp.value=fmt(scopeTax);
+  // Overview sidebar
+  txt('co_rcv',fmt(rcv));txt('co_dep',fmt(dep));txt('co_nrd',fmt(Math.max(netNrd,0)));
+  txt('co_ded',fmt(d.deductible));txt('co_acv',fmt(netAcv));txt('co_ups',fmt(ups));txt('co_rps',fmt(d.rps));
+  
+  
+  
+  
+  
+  
+  
+  // Overview card WNP + Contract Total + Interim + Sale
+  txt('co_wAcv',fmt(wAcv));txt('co_wRcv',fmt(wRcv));txt('co_ct',fmt(ct));
+  txt('co_nacv',fmt(nacvWnp));txt('co_ided',fmt(d.deductible));txt('co_iups',fmt(ups));
+  txt('co_inrd',fmt(Math.max(netNrd,0)));txt('co_irps',fmt(d.rps));txt('co_int',fmt(interim));
+  txt('co_sale',fmt(ct));txt('co_adj',fmt(d.adjustments));txt('co_supp',fmt(d.supplements));txt('co_rev',fmt(rev));
+  renderOverviewWnp();
+  txt('bb_ct',fmt(ct));txt('bb_int',fmt(interim));txt('bb_rev',fmt(rev));
+}
+
+/* ═══ RCV DYNAMIC ROWS ═══ */
+function addRcvRow(ex){
+  const id=rcvId++;
+  const r=ex||{id,val:0};
+  r.id=id;
+  rcvRows.push(r);
+  renderRcvRows();
+  calc();
+}
+
+let rcvMode='post'; // 'post' | 'pre'
+
+function getRcvMode(){
+  const el=$('rcvPreTax');
+  return el&&el.checked?'pre':'post';
+}
+
+function renderRcvRows(){
+  const cont=$('rcvRows');
+  if(!cont)return;
+  const mode=getRcvMode();
+  const preTax=mode==='pre';
+
+  if(preTax){
+    const totalRcv=rcvRows.reduce((s,r)=>s+(r.val||0),0);
+    const totalTax=rcvRows.reduce((s,r)=>s+(r.tax||0),0);
+    const grandTotal=totalRcv+totalTax;
+
+    const header=`<div style="display:flex;align-items:center;gap:4px;padding:2px 0 4px;border-bottom:1.5px solid var(--b);margin-bottom:2px">
+      <div style="flex:1;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tm)">Summary</div>
+      <div style="width:88px;flex-shrink:0;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tm);text-align:right">RCV</div>
+      <div style="width:80px;flex-shrink:0;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--amt);text-align:right">Tax</div>
+      <div style="width:88px;flex-shrink:0;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ts);text-align:right">Total</div>
+      <div style="width:16px;flex-shrink:0"></div>
+    </div>`;
+
+    const rows=rcvRows.map((r,i)=>{
+      const rowTotal=(r.val||0)+(r.tax||0);
+      return `<div class="dr" style="gap:4px">
+        <div class="dl in" style="min-width:55px">RCV ${i+1}</div>
+        <div style="width:88px;flex-shrink:0"><input class="rcv-input" value="${r.val?fmt(r.val):''}" placeholder="$0.00" data-rcv="${r.id}" data-rk="val" style="background:#f0ebf7;border-color:#d4c8e8;width:100%"></div>
+        <div style="width:80px;flex-shrink:0"><input class="rcv-input" value="${r.tax?fmt(r.tax):''}" placeholder="$0.00" data-rcv="${r.id}" data-rk="tax" style="background:#fdf2de;border-color:var(--am);width:100%"></div>
+        <div style="width:88px;flex-shrink:0;text-align:right"><span class="cv nv" style="font-size:.74rem;width:100%;display:inline-block;min-width:0" id="rcvRowTotal_${r.id}">${rowTotal?fmt(rowTotal):'$0.00'}</span></div>
+        ${rcvRows.length>4?`<button class="rm" data-oc="rmRcv" data-id="${r.id}" style="width:16px;height:16px;font-size:9px">×</button>`:'<div style="width:16px;flex-shrink:0"></div>'}
+      </div>`;
+    }).join('');
+
+    const footer=`<div style="display:flex;align-items:center;gap:4px;padding:5px 0 2px;border-top:2px solid var(--nv);margin-top:3px">
+      <div style="flex:1;font-size:.7rem;font-weight:700;color:var(--nv)">Totals</div>
+      <div style="width:88px;flex-shrink:0;text-align:right"><span class="cv nv" style="font-size:.74rem;width:100%;display:inline-block;min-width:0" id="rcvColTotRcv">${fmt(totalRcv)}</span></div>
+      <div style="width:80px;flex-shrink:0;text-align:right"><span class="cv" style="font-size:.74rem;width:100%;display:inline-block;min-width:0;color:var(--amt);background:var(--amb);border-color:var(--am)" id="rcvColTotTax">${fmt(totalTax)}</span></div>
+      <div style="width:88px;flex-shrink:0;text-align:right"><span class="cv gn" style="font-size:.74rem;width:100%;display:inline-block;min-width:0" id="rcvColTotTotal">${fmt(grandTotal)}</span></div>
+      <div style="width:16px;flex-shrink:0"></div>
+    </div>`;
+
+    cont.innerHTML=header+rows+footer;
+  } else {
+    cont.innerHTML=rcvRows.map((r,i)=>`<div class="dr">
+      <div class="dl in">RCV Summary ${i+1}</div>
+      <div class="dv" style="display:flex;align-items:center;gap:4px"><input class="rcv-input" value="${r.val?fmt(r.val):''}" placeholder="$0.00" data-rcv="${r.id}" data-rk="val" style="background:#f0ebf7;border-color:#d4c8e8">
+      ${rcvRows.length>4?`<button class="rm" data-oc="rmRcv" data-id="${r.id}" style="width:16px;height:16px;font-size:9px">×</button>`:''}</div>
+    </div>`).join('');
+  }
+
+  cont.querySelectorAll('.rcv-input').forEach(inp=>{
+    const key=inp.dataset.rk||'val';
+    inp.addEventListener('focus',function(){
+      const r=rcvRows.find(x=>x.id==+this.dataset.rcv);
+      const v=r?r[key]:0;
+      this.value=v?v:'';
+    });
+    inp.addEventListener('blur',function(){
+      const r=rcvRows.find(x=>x.id==+this.dataset.rcv);
+      if(!r)return;
+      r[key]=prs(this.value);
+      this.value=r[key]?fmt(r[key]):'';
+      // Update row total span in-place
+      const rowTotalEl=$('rcvRowTotal_'+r.id);
+      if(rowTotalEl){
+        const rt=(r.val||0)+(r.tax||0);
+        rowTotalEl.textContent=fmt(rt);
+      }
+      // Update column totals footer in-place
+      const totalRcv=rcvRows.reduce((s,x)=>s+(x.val||0),0);
+      const totalTax=rcvRows.reduce((s,x)=>s+(x.tax||0),0);
+      const grandTotal=totalRcv+totalTax;
+      const tRcv=$('rcvColTotRcv'); if(tRcv) tRcv.textContent=fmt(totalRcv);
+      const tTax=$('rcvColTotTax'); if(tTax) tTax.textContent=fmt(totalTax);
+      const tTot=$('rcvColTotTotal'); if(tTot) tTot.textContent=fmt(grandTotal);
+      calc();
+    });
+  });
+}
+
+/* ═══ DYNAMIC DEP ROWS ═══ */
+function addDepRow(ex){
+  const id=depId++;
+  const r=ex||{id,val:0};
+  r.id=id;
+  depRows.push(r);
+  renderDepRows();
+  calc();
+}
+
+function renderDepRows(){
+  const cont=$('depRows');
+  if(!cont)return;
+  cont.innerHTML=depRows.map((r,i)=>`<div class="dr">
+    <div class="dl in">Depreciation ${i+1}</div>
+    <div class="dv" style="display:flex;align-items:center;gap:4px"><input class="dep-input" value="${r.val?fmt(r.val):''}" placeholder="$0.00" data-dep="${r.id}">
+    ${depRows.length>4?`<button class="rm" data-oc="rmDep" data-id="${r.id}" style="width:16px;height:16px;font-size:9px">×</button>`:''}</div>
+  </div>`).join('');
+
+  cont.querySelectorAll('.dep-input').forEach(inp=>{
+    inp.addEventListener('focus',function(){
+      const r=depRows.find(x=>x.id==+this.dataset.dep);
+      this.value=r&&r.val?r.val:'';
+    });
+    inp.addEventListener('blur',function(){
+      const r=depRows.find(x=>x.id==+this.dataset.dep);
+      if(!r)return;
+      r.val=prs(this.value);
+      this.value=r.val?fmt(r.val):'';
+      calc();
+    });
+  });
+}
+
+/* ═══ NRD DYNAMIC ROWS ═══ */
+function addNrdRow(ex){
+  const id=nrdId++;
+  const r=ex||{id,val:0};
+  r.id=id;
+  nrdRows.push(r);
+  renderNrdRows();
+  calc();
+}
+function renderNrdRows(){
+  const cont=$('nrdRows');
+  if(!cont)return;
+  cont.innerHTML=nrdRows.map((r,i)=>`<div class="dr">
+    <div class="dl in">NRD Line ${i+1}</div>
+    <div class="dv" style="display:flex;align-items:center;gap:4px"><input class="nrd-input" value="${r.val?fmt(r.val):''}" placeholder="$0.00" data-nrd="${r.id}">
+    ${nrdRows.length>4?`<button class="rm" data-oc="rmNrd" data-id="${r.id}" style="width:16px;height:16px;font-size:9px">×</button>`:''}</div>
+  </div>`).join('');
+
+  cont.querySelectorAll('.nrd-input').forEach(inp=>{
+    inp.addEventListener('focus',function(){
+      const r=nrdRows.find(x=>x.id==+this.dataset.nrd);
+      this.value=r&&r.val?r.val:'';
+    });
+    inp.addEventListener('blur',function(){
+      const r=nrdRows.find(x=>x.id==+this.dataset.nrd);
+      if(!r)return;
+      r.val=prs(this.value);
+      this.value=r.val?fmt(r.val):'';
+      calc();
+    });
+  });
+}
+
+/* ═══ OVERVIEW WNP SUMMARY (read-only mirror) ═══ */
+function renderOverviewWnp(){
+  const tb=$('coWnpBody');
+  if(!tb)return;
+  if(!wnp.length){
+    tb.innerHTML='<tr><td colspan="4" style="text-align:center;padding:6px;color:var(--tm);font-size:.65rem">No WNP items</td></tr>';
+    return;
+  }
+  tb.innerHTML=wnp.map(r=>`<tr>
+    <td style="font-size:.72rem;padding:4px 3px">${esc(r.line)||'—'}</td>
+    <td style="font-size:.72rem;padding:4px 3px">${esc(r.desc)||'—'}</td>
+    <td style="font-size:.72rem;padding:4px 3px;text-align:right;color:var(--rdt);font-weight:600">${r.acv?fmt(-r.acv):''}</td>
+    <td style="font-size:.72rem;padding:4px 3px;text-align:right;color:var(--rdt);font-weight:600">${r.rcv?fmt(-r.rcv):''}</td>
+  </tr>`).join('');
+}
+
+/* ═══ TRADE TABLES ═══ */
+const tradeMap={roof:'trRoofBody',side:'trSideBody',gut:'trGutBody'};
+const tradeTotMap={roof:'tr_roofTotal',side:'tr_sideTotal',gut:'tr_gutTotal'};
+
+function addTradeRow(tr, ex){
+  const id=tradeIds[tr]++;
+  const r=ex||{id,line:'',total:0};
+  r.id=id;
+  trades[tr].push(r);
+  renderTrade(tr);
+}
+
+function renderTrade(tr){
+  const tb=$(tradeMap[tr]);
+  if(!tb)return;
+  const rows=trades[tr];
+  if(!rows.length){
+    tb.innerHTML='<tr><td colspan="3" style="text-align:center;padding:8px;color:var(--tm);font-size:.65rem">No items</td></tr>';
+    txt(tradeTotMap[tr],'$0.00');
+    return;
+  }
+  tb.innerHTML=rows.map(r=>`<tr>
+    <td style="border-bottom:1px solid var(--bl)"><input class="wi" value="${esc(r.line)}" placeholder="#" data-tr="${tr}" data-tid="${r.id}" data-tk="line" style="width:100%"></td>
+    <td style="border-bottom:1px solid var(--bl)"><input class="wi m" value="${r.total?fmt(r.total):''}" placeholder="$0.00" data-tr="${tr}" data-tid="${r.id}" data-tk="total" style="width:100%"></td>
+    <td style="border-bottom:1px solid var(--bl)">${rows.length>4?`<button class="rm" data-oc="rmTrade" data-tr="${tr}" data-tid="${r.id}">×</button>`:''}</td>
+  </tr>`).join('');
+
+  // Bind inputs
+  tb.querySelectorAll('input').forEach(inp=>{
+    const tk=inp.dataset.tk, ttr=inp.dataset.tr;
+    inp.addEventListener('focus',function(){
+      if(tk==='total'){const r=trades[ttr].find(x=>x.id==+this.dataset.tid);this.value=r&&r.total?r.total:'';}
+    });
+    inp.addEventListener('blur',function(){
+      const r=trades[ttr].find(x=>x.id==+this.dataset.tid);
+      if(!r)return;
+      if(tk==='total'){r.total=prs(this.value);this.value=r.total?fmt(r.total):'';}
+      else r[tk]=this.value;
+      updateTradeTotal(ttr);
+    });
+  });
+  updateTradeTotal(tr);
+}
+
+function updateTradeTotal(tr){
+  const total=trades[tr].reduce((s,r)=>s+r.total,0);
+  txt(tradeTotMap[tr],fmt(total));
+}
+
+function renderAllTrades(){
+  ['roof','side','gut'].forEach(tr=>renderTrade(tr));
+}
+
+/* ═══ INPUT BINDING ═══ */
+function bindInputs(){
+  document.querySelectorAll('.dv input[data-f]').forEach(inp=>{
+    const f=inp.dataset.f;
+    inp.addEventListener('focus',function(){this.value=D[f]?D[f]:'';});
+    inp.addEventListener('blur',function(){
+      D[f]=prs(this.value);
+      this.value=(f==='taxRate'||f==='opRate')?(D[f]||''):(D[f]?fmt(D[f]):'');
+      calc();
+    });
+  });
+}
+
+/* ═══ WNP ═══ */
+function addWnpRow(ex){
+  const id=wnpId++;
+  const r=ex||{id,line:'',desc:'',acv:0,rcv:0,nrd:0};
+  r.id=id; wnp.push(r); renderWnp(); calc();
+}
+function renderWnp(){
+  const tb=$('wnpBody');
+  if(!wnp.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:10px;color:var(--tm);font-size:.7rem">No WNP items</td></tr>';return;}
+  tb.innerHTML=wnp.map(r=>`<tr>
+    <td><input class="wi" value="${esc(r.line)}" placeholder="#" data-w="${r.id}" data-k="line"></td>
+    <td><input class="wi" value="${esc(r.desc)}" placeholder="Desc" data-w="${r.id}" data-k="desc"></td>
+    <td><input class="wi m" value="${r.acv?fmt(r.acv):''}" placeholder="$0" data-w="${r.id}" data-k="acv"></td>
+    <td><input class="wi m" value="${r.rcv?fmt(r.rcv):''}" placeholder="$0" data-w="${r.id}" data-k="rcv"></td>
+    <td><input class="wi m" value="${r.nrd?fmt(r.nrd):''}" placeholder="$0" data-w="${r.id}" data-k="nrd" style="font-size:.68rem"></td>
+    <td>${wnp.length>3?`<button class="rm" data-oc="rmWnp" data-id="${r.id}">×</button>`:''}</td></tr>`).join('');
+  tb.querySelectorAll('.wi').forEach(inp=>{
+    const k=inp.dataset.k;
+    inp.addEventListener('focus',function(){if('acv,rcv,nrd'.includes(k)){const r=wnp.find(x=>x.id==+this.dataset.w);this.value=r&&r[k]?r[k]:'';}});
+    inp.addEventListener('blur',function(){
+      const r=wnp.find(x=>x.id==+this.dataset.w);if(!r)return;
+      if('acv,rcv,nrd'.includes(k)){r[k]=prs(this.value);this.value=r[k]?fmt(r[k]):'';}
+      else r[k]=this.value;
+      calc();
+    });
+  });
+}
+
+/* ═══ INFO POPUPS (click toggle, fixed position) ═══ */
+let openInf=null, openPop=null;
+
+function closeInf(){
+  if(openInf){openInf.classList.remove('open');openInf=null;}
+  if(openPop){openPop.style.display='none';openPop=null;}
+}
+
+function positionPop(inf){
+  const pop=inf.querySelector('.inf-pop');
+  if(!pop)return;
+  pop.style.display='block';
+  pop.style.position='fixed';
+  const r=inf.getBoundingClientRect();
+  // Try below first
+  let top=r.bottom+8;
+  let left=r.left;
+  // If it goes off-screen bottom, show above
+  if(top+pop.offsetHeight>window.innerHeight-10){
+    top=r.top-pop.offsetHeight-8;
+  }
+  // Keep within horizontal bounds
+  if(left+270>window.innerWidth-10) left=window.innerWidth-280;
+  if(left<10) left=10;
+  pop.style.top=top+'px';
+  pop.style.left=left+'px';
+  openPop=pop;
+}
+
+document.addEventListener('click',function(e){
+  const inf=e.target.closest('.inf');
+  if(inf){
+    e.stopPropagation();
+    const wasOpen=inf.classList.contains('open');
+    closeInf();
+    if(!wasOpen){
+      inf.classList.add('open');
+      openInf=inf;
+      positionPop(inf);
+    }
+    return;
+  }
+  closeInf();
+});
+
+/* ═══ EVENT DELEGATION ═══ */
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-oc]');
+  if(!t)return;
+  const a=t.dataset.oc;
+  if(a==='addRcv')addRcvRow();
+  else if(a==='rmRcv'){rcvRows=rcvRows.filter(r=>r.id!=+t.dataset.id);renderRcvRows();calc();}
+  else if(a==='addDep')addDepRow();
+  else if(a==='rmDep'){depRows=depRows.filter(r=>r.id!=+t.dataset.id);renderDepRows();calc();}
+  else if(a==='addNrd')addNrdRow();
+  else if(a==='rmNrd'){nrdRows=nrdRows.filter(r=>r.id!=+t.dataset.id);renderNrdRows();calc();}
+  else if(a==='addWnp')addWnpRow();
+  else if(a==='rmWnp'){wnp=wnp.filter(r=>r.id!=+t.dataset.id);renderWnp();calc();}
+  else if(a==='addTrade')addTradeRow(t.dataset.tr);
+  else if(a==='rmTrade'){const tr=t.dataset.tr;trades[tr]=trades[tr].filter(r=>r.id!=+t.dataset.tid);renderTrade(tr);}
+  else if(a==='downloadPdf'){
+    $('pdfJobNum').value='';
+    $('jobNumOverlay').classList.add('show');
+    setTimeout(()=>$('pdfJobNum').focus(),100);
+  }
+  else if(a==='closeJobNum'){
+    $('jobNumOverlay').classList.remove('show');
+  }
+  else if(a==='confirmDownload'){
+    $('jobNumOverlay').classList.remove('show');
+    const jobNum=$('pdfJobNum').value.trim();
+    const jd=$('printJobDisplay');
+    if(jd) jd.textContent=jobNum?'Job #: '+jobNum:'';
+    const pd=$('printDate');
+    if(pd) pd.textContent='Generated: '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+    window.print();
+    setTimeout(function(){
+      if(confirm('Download complete. Reset for next calculation?')){
+        curId=null;D=blank();wnp=[];wnpId=0;rcvRows=[];rcvId=0;depRows=[];depId=0;nrdRows=[];nrdId=0;
+        trades={roof:[],side:[],gut:[]};tradeIds={roof:0,side:0,gut:0};
+        document.querySelectorAll('.dv input[data-f]').forEach(i=>i.value='');
+        addRcvRow();addRcvRow();addRcvRow();addRcvRow();
+        addDepRow();addDepRow();addDepRow();addDepRow();
+        addNrdRow();addNrdRow();addNrdRow();addNrdRow();
+        addWnpRow();addWnpRow();addWnpRow();
+        ['roof','side','gut'].forEach(tr=>{addTradeRow(tr);addTradeRow(tr);addTradeRow(tr);addTradeRow(tr);});
+        renderWnp();renderAllTrades();calc();
+        toast('Reset for next calculation','info');
+      }
+    },500);
+  }
+  else if(a==='resetAll'){
+    if(!confirm('Reset all fields? This will clear everything.'))return;
+    curId=null;D=blank();wnp=[];wnpId=0;rcvRows=[];rcvId=0;depRows=[];depId=0;nrdRows=[];nrdId=0;
+    trades={roof:[],side:[],gut:[]};tradeIds={roof:0,side:0,gut:0};
+    document.querySelectorAll('.dv input[data-f]').forEach(i=>i.value='');
+    addRcvRow();addRcvRow();addRcvRow();addRcvRow();
+    addDepRow();addDepRow();addDepRow();addDepRow();
+    addNrdRow();addNrdRow();addNrdRow();addNrdRow();
+    addWnpRow();addWnpRow();addWnpRow();
+    ['roof','side','gut'].forEach(tr=>{addTradeRow(tr);addTradeRow(tr);addTradeRow(tr);addTradeRow(tr);});
+    renderWnp();renderAllTrades();calc();
+    toast('All fields reset','info');
+  }
+  else if(a==='openSuppCalc'){
+    $('scOrigRcv').value='';$('scNewRcv').value='';$('scResult').textContent='$0.00';
+    $('suppCalcOverlay').classList.add('show');
+    $('scOrigRcv').focus();
+  }
+  else if(a==='closeSuppCalc'){$('suppCalcOverlay').classList.remove('show');}
+  else if(a==='acceptSupp'){
+    const orig=prs($('scOrigRcv').value);
+    const nw=prs($('scNewRcv').value);
+    const amt=nw-orig;
+    D.supplements=amt;
+    const inp=$('suppInput');
+    if(inp) inp.value=fmt(amt);
+    calc();
+    toast('Supplement applied: '+fmt(amt),'ok');
+    $('suppCalcOverlay').classList.remove('show');
+  }
+  else if(a==='openTaxCalc'){
+    const inp=$('tcScopeTax');
+    if(inp && D.scopeTax) inp.value=fmt(D.scopeTax);
+    updateTaxCalc();
+    $('taxCalcOverlay').classList.add('show');
+    if(inp) inp.focus();
+  }
+  else if(a==='closeTaxCalc'){
+    D.scopeTax=prs($('tcScopeTax').value);
+    calc();
+    const disp=$('taxCreditDisplay');
+    const taxOnWnp=prs($('tcTax').textContent);
+    const opOnWnp=prs($('tcOp').textContent);
+    const tot=taxOnWnp+opOnWnp;
+    if(disp) disp.textContent=tot?'Credit: '+fmt(tot):'';
+    $('taxCalcOverlay').classList.remove('show');
+  }
+
+});
+
+function toast(msg,type){const el=$('toast');el.textContent=msg;el.className='toast '+(type||'info');setTimeout(()=>el.classList.add('show'),10);setTimeout(()=>el.classList.remove('show'),2400);}
+
+/* ═══ INIT ═══ */
+bindInputs();
+// Pre-Tax / Post-Tax mode toggle
+document.querySelectorAll('input[name="rcvTaxMode"]').forEach(radio=>{
+  radio.addEventListener('change',function(){
+    rcvMode=this.value;
+    renderRcvRows();
+    calc();
+  });
+});
+addRcvRow();addRcvRow();addRcvRow();addRcvRow();
+addDepRow();addDepRow();addDepRow();addDepRow();
+addNrdRow();addNrdRow();addNrdRow();addNrdRow();
+addWnpRow();addWnpRow();addWnpRow();
+['roof','side','gut'].forEach(tr=>{addTradeRow(tr);addTradeRow(tr);addTradeRow(tr);addTradeRow(tr);});
+renderAllTrades();
+calc();
+
+// Supplement calculator live update
+['scOrigRcv','scNewRcv'].forEach(id=>{
+  $(id).addEventListener('input',function(){
+    const orig=prs($('scOrigRcv').value);
+    const nw=prs($('scNewRcv').value);
+    $('scResult').textContent=fmt(nw-orig);
+  });
+});
+// Close supplement calc on overlay click
+$('suppCalcOverlay').addEventListener('click',function(e){
+  if(e.target===this) this.classList.remove('show');
+});
+// Close job number popup on overlay click
+$('jobNumOverlay').addEventListener('click',function(e){
+  if(e.target===this) this.classList.remove('show');
+});
+// Allow Enter in job number field to trigger download
+$('pdfJobNum').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();document.querySelector('[data-oc="confirmDownload"]').click();}
+});
+
+// Tax & O&P calculator live update
+function updateTaxCalc(){
+  const rcv=rcvRows.reduce((s,r)=>s+r.val,0);
+  let wRcv=0; wnp.forEach(r=>{wRcv+=r.rcv;});
+  // Use auto-summed scope tax in pre-tax mode, otherwise manual entry
+  const preTaxMode=getRcvMode()==='pre';
+  const tcInp=$('tcScopeTax');
+  if(preTaxMode && tcInp){
+    tcInp.value=fmt(D.scopeTax||0);
+    tcInp.readOnly=true;
+    tcInp.style.background='#f2f0ed';
+    tcInp.style.borderColor='#b5b0a8';
+    tcInp.title='Auto-filled from Pre-Tax RCV entries';
+  } else if(tcInp){
+    tcInp.readOnly=false;
+    tcInp.style.background='#f0ebf7';
+    tcInp.style.borderColor='#d4c8e8';
+    tcInp.title='';
+  }
+  const scopeTax=preTaxMode?(D.scopeTax||0):prs(tcInp&&tcInp.value);
+
+  // Step 1: WNP % of scope = Total WNP RCV / Total Pre-Tax RCV
+  const wnpPct=(rcv>0)?(wRcv/rcv):0;
+
+  // Step 2: Tax on WNP = WNP% × Total Taxes on Scope
+  const taxOnWnp=wnpPct*scopeTax;
+
+  // Step 3: O&P on WNP = Total WNP RCV × 20%
+  const opOnWnp=wRcv*0.20;
+
+  const total=taxOnWnp+opOnWnp;
+
+  const setTxt=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+  setTxt('tcWnpRcv',fmt(wRcv));
+  setTxt('tcWnpRcv2',fmt(wRcv));
+  setTxt('tcPreTaxRcv',fmt(rcv));
+  setTxt('tcWnpPct',(wnpPct*100).toFixed(2)+'%');
+  setTxt('tcTax',fmt(taxOnWnp));
+  setTxt('tcOp',fmt(opOnWnp));
+  setTxt('tcTotal',fmt(total));
+
+  // Update the inline credit display
+  const disp=$('taxCreditDisplay');
+  if(disp) disp.textContent=total?'Credit: '+fmt(total):'';
+}
+$('tcScopeTax') && $('tcScopeTax').addEventListener('input', updateTaxCalc);
+$('taxCalcOverlay').addEventListener('click',function(e){
+  if(e.target===this){
+    D.scopeTax=prs($('tcScopeTax').value);
+    calc();
+    updateTaxCalc();
+    this.classList.remove('show');
+  }
+});
+
+// ═══ TAB / ENTER NAVIGATION ═══
+// Groups inputs by card for Enter (next card) vs Tab (next field)
+function getNavGroups(){
+  const groups=[];
+  // Step 1: RCV
+  const rcvCont=$('rcvRows');
+  if(rcvCont){const ins=[...rcvCont.querySelectorAll('input')];if(ins.length)groups.push(ins);}
+  // Step 2: Dep
+  const depCont=$('depRows');
+  if(depCont){const ins=[...depCont.querySelectorAll('input')];if(ins.length)groups.push(ins);}
+  // Step 3: NRD
+  const nrdCont=$('nrdRows');
+  if(nrdCont){const ins=[...nrdCont.querySelectorAll('input')];if(ins.length)groups.push(ins);}
+  // Step 4: Additional Fields
+  const s4=[...document.querySelectorAll('[data-card="step4"] .dv input')];
+  if(s4.length)groups.push(s4);
+  // Step 5: WNP
+  const wnpTb=$('wnpBody');
+  if(wnpTb){const ins=[...wnpTb.querySelectorAll('input')];if(ins.length)groups.push(ins);}
+  // Trades
+  ['trRoofBody','trSideBody','trGutBody'].forEach(id=>{
+    const tb=$(id);
+    if(tb){const ins=[...tb.querySelectorAll('input')];if(ins.length)groups.push(ins);}
+  });
+  return groups;
+}
+
+function getAllNavInputs(){
+  return getNavGroups().flat();
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter' && e.key!=='Tab') return;
+  const active=document.activeElement;
+  if(!active||!active.matches('input')) return;
+  if(active.closest('.scalc-popup')) return;
+  
+  e.preventDefault();
+
+  if(e.key==='Enter'){
+    // Gather groups BEFORE blur so references are still valid
+    const groups=getNavGroups();
+    let curGroup=-1;
+    for(let g=0;g<groups.length;g++){
+      if(groups[g].indexOf(active)!==-1){curGroup=g;break;}
+    }
+    // Blur after finding the group
+    active.blur();
+    if(curGroup>=0 && curGroup+1<groups.length){
+      const target=groups[curGroup+1][0];
+      setTimeout(()=>{target.focus();target.select();},60);
+    }
+  } else {
+    // Tab: move to next input sequentially (Shift+Tab goes back)
+    const inputs=getAllNavInputs();
+    const idx=inputs.indexOf(active);
+    active.blur();
+    if(idx===-1) return;
+    const dir=e.shiftKey?-1:1;
+    const next=idx+dir;
+    if(next>=0 && next<inputs.length){
+      const target=inputs[next];
+      setTimeout(()=>{target.focus();target.select();},60);
+    }
+  }
+});
+
+})();
+</script>
+</body>
+</html>
